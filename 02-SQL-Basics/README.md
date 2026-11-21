@@ -79,16 +79,39 @@ Do not use DROP or TRUNCATE on data you need.
 
 ## Practice
 
-Create the `students` table above, then:
+-- 1. Insert at least five students
+INSERT INTO students (full_name, email, age)
+VALUES
+('Ali Ahmed', 'ali@gmail.com', 20),
+('Sara Hassan', 'sara@gmail.com', 22),
+('Omar Khalid', 'omar@gmail.com', 21),
+('Noor Ahmed', 'noor@gmail.com', 19),
+('Zana Karim', 'zana@gmail.com', 23);
 
-1. Insert at least five students.
-2. Display every student.
-3. Display only names and email addresses.
-4. Change one student's age.
-5. Check the row before and after the update.
-6. Delete one student by ID.
-7. Confirm the deleted row is gone.
-8. Explain the difference between DELETE, TRUNCATE, and DROP TABLE.
+-- 2. Display every student
+SELECT * FROM students;
+
+-- 3. Display only names and email addresses
+SELECT full_name, email FROM students;
+
+-- 4. Change one student's age
+UPDATE students
+SET age = 25
+WHERE student_id = 2;
+
+-- 5. Check the row before and after the update
+SELECT * FROM students WHERE student_id = 2;
+
+-- 6. Delete one student by ID
+DELETE FROM students WHERE student_id = 5;
+
+-- 7. Confirm the deleted row is gone
+SELECT * FROM students WHERE student_id = 5;
+
+-- 8. Difference between DELETE, TRUNCATE, and DROP TABLE
+DELETE FROM students WHERE student_id = 2;
+TRUNCATE TABLE students;
+DROP TABLE students;
 
 
 ## Common mistakes
