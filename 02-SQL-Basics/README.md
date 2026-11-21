@@ -7,7 +7,7 @@
 
 A table stores records in rows and describes them with columns.
 
-```sql
+sql
 CREATE TABLE students (
     student_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     full_name VARCHAR(100) NOT NULL,
@@ -15,7 +15,17 @@ CREATE TABLE students (
     age INTEGER,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
-```
+
+### Understand the CREATE TABLE example
+
+- `CREATE TABLE students`: make a new table named students.
+- `student_id ... PRIMARY KEY`: give every student a unique identifier.
+- `GENERATED ALWAYS AS IDENTITY`: let PostgreSQL generate the identifier.
+- `full_name VARCHAR(100) NOT NULL`: store a name up to 100 characters; it cannot be missing.
+- `email VARCHAR(150) UNIQUE`: do not allow duplicate non-NULL email values.
+- `age INTEGER`: store a whole number.
+- `DEFAULT CURRENT_TIMESTAMP`: fill created_at with the current timestamp when you omit it. (When you create a new user, PostgreSQL automatically records when that user was created).
+
 
 ## 2. Insert records
 
@@ -66,6 +76,7 @@ First check the matching rows with SELECT. Without WHERE, DELETE removes every r
 
 Do not use DROP or TRUNCATE on data you need.
 
+
 ## Practice
 
 Create the `students` table above, then:
@@ -79,6 +90,7 @@ Create the `students` table above, then:
 7. Confirm the deleted row is gone.
 8. Explain the difference between DELETE, TRUNCATE, and DROP TABLE.
 
+
 ## Common mistakes
 
 - Forgetting single quotes around text values.
@@ -86,6 +98,7 @@ Create the `students` table above, then:
 - Forgetting the semicolon.
 - Updating or deleting without a WHERE condition.
 - Inserting values in the wrong column order when column names are omitted.
+
 
 ## Checklist
 
@@ -106,15 +119,6 @@ CRUD is a short name for the four basic actions performed on stored data.
 | Update | UPDATE | Change existing rows |
 | Delete | DELETE | Remove rows |
 
-### Understand the CREATE TABLE example
-
-- `CREATE TABLE students`: make a new table named students.
-- `student_id ... PRIMARY KEY`: give every student a unique identifier.
-- `GENERATED ALWAYS AS IDENTITY`: let PostgreSQL generate the identifier.
-- `full_name VARCHAR(100) NOT NULL`: store a name up to 100 characters; it cannot be missing.
-- `email VARCHAR(150) UNIQUE`: do not allow duplicate non-NULL email values.
-- `age INTEGER`: store a whole number.
-- `DEFAULT CURRENT_TIMESTAMP`: fill created_at with the current timestamp when you omit it.
 
 ### Understand INSERT
 
