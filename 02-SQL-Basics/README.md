@@ -70,12 +70,19 @@ First check the matching rows with SELECT. Without WHERE, DELETE removes every r
 
 ## 6. Remove or change database objects
 
-- `ALTER TABLE` changes a table structure (Part 08).
-- `TRUNCATE` removes all rows from a table.
-- `DROP TABLE` removes the table itself, including its structure.
+- ALTER TABLE : changes a table structure (drop & add & rename column)
+- TRUNCATE : removes all rows from a table.
+- DROP TABLE : removes the table itself, including its structure.
 
 ALTER TABLE nameOfTable
-RENAME COLUMN age TO student_age; (You can also rename or drop a column)
+ADD COLUMN student_age INT;
+
+ALTER TABLE nameOfTable
+RENAME COLUMN age TO student_age;
+
+ALTER TABLE nameOfTable
+DROP COLUMN IF EXISTS student_age;
+
 
 TRUNCATE TABLE nameOFTable; (Remove all rows (keep table structure))
 
