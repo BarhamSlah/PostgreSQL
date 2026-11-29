@@ -74,6 +74,13 @@ First check the matching rows with SELECT. Without WHERE, DELETE removes every r
 - `TRUNCATE` removes all rows from a table.
 - `DROP TABLE` removes the table itself, including its structure.
 
+ALTER TABLE nameOfTable
+RENAME COLUMN age TO student_age; (You can also rename or drop a column)
+
+TRUNCATE TABLE nameOFTable; (Remove all rows (keep table structure))
+
+DROP TABLE nameOfTable; (Delete the entire table)
+
 Do not use DROP or TRUNCATE on data you need.
 
 
