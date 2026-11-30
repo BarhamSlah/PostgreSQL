@@ -119,7 +119,19 @@ WHERE tests each row. A row appears in the result only when the condition is TRU
 | `>=` / `<=` | Greater-or-equal / less-or-equal | `age <= 25` |
 | `AND` | Both conditions must be true | `age >= 18 AND age <= 25` |
 | `OR` | At least one condition must be true | `age = 18 OR age = 20` |
-| `IN` | Matches one value in a list | `age IN (18, 20, 22)` |
+
+*****************************************
+SELECT * FROM students
+WHERE age IN (18, 20, 22);
+
+SELECT * FROM students
+WHERE age = 18 OR age = 20 OR age = 22;
+*****************************************
+SELECT * FROM students
+WHERE age NOT IN (18, 20, 22);
+
+Meaning: Show students whose ages are NOT 18, 20, or 22.
+
 
 ### LIKE patterns
 
