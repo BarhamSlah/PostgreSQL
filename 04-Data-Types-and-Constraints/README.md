@@ -1,36 +1,190 @@
 # Part 04 — Data Types and Constraints
 
 **Target time:** 3 hours  
-**Goal:** Choose suitable column types and protect the correctness of stored data.
+**Goal:** Choose the correct data types and protect your database using constraints.
 
-## 1. Common PostgreSQL data types
+---
 
-| Type | Use |
+## 1. Common PostgreSQL Data Types
+
+A data type defines what kind of value a column can store.
+
+| Data Type | Meaning | Example |
+|---|---|---|
+| INTEGER | Whole numbers | 18, 100 |
+| BIGINT | Large whole numbers | 9876543210 |
+| NUMERIC(p,s) | Exact decimal numbers | 10.25 |
+| REAL / FLOAT | Approximate decimal numbers | 10.25 |
+| VARCHAR(n) | Text with a maximum length | 'Barham' |
+| TEXT | General text without a declared length limit | 'Hello World' |
+| BOOLEAN | TRUE or FALSE | TRUE |
+| DATE | Calendar date | '2026-12-02' |
+| TIMESTAMP | Date and time without time zone | '2026-12-02 10:30:00' |
+| TIMESTAMPTZ | Date and time with time zone handling | '2026-12-02 10:30:00+03' |
+
+### NUMERIC vs FLOAT
+
+**This is important when working with money.**
+
+Imagine a product costs $10.25.
+
+- NUMERIC stores exact decimal values.
+- FLOAT stores approximate decimal values.
+
+For financial amounts, prefer NUMERIC because you don't want rounding inaccuracies in money calculations.
+
+**Remember:**
+
+`NUMERIC(10,2)` means:
+- 10 = maximum total number of digits.
+- 2 = number of digits after the decimal point.
+
+Example:
+
+`12345678.90`
+
+This has 10 total digits and 2 decimal places.
+
+### VARCHAR vs TEXT
+
+| Type | Meaning |
 |---|---|
-| INTEGER | Whole numbers |
-| BIGINT | Larger whole numbers |
-| NUMERIC(10,2) | Exact decimal values, such as money |
-| VARCHAR(n) | Text with a maximum length |
-| TEXT | Text without a declared length limit |
-| BOOLEAN | TRUE or FALSE |
-| DATE | Calendar date |
-| TIMESTAMP | Date and time without time zone |
-| TIMESTAMPTZ | Date and time with time zone handling |
+| VARCHAR(50) | Text with a maximum of 50 characters |
+| TEXT | General text without a declared length limit |
 
-For financial amounts, prefer NUMERIC over FLOAT/REAL because NUMERIC stores exact decimal values.
+**When should you use them?**
+
+- VARCHAR(50): When you want to enforce a maximum length.
+- TEXT: When you don't need to declare a maximum length.
+
+### What is the purpose of TIMESTAMPTZ?
+
+`TIMESTAMPTZ` stores a moment in time with time-zone-aware handling.
+
+**Why is it useful?**
+
+Imagine your application has users in Iraq, Germany, and the USA.
+
+Each user may see the same event in their local time zone.
+
+PostgreSQL handles the time-zone conversion when displaying the value.
+
+**Important:** PostgreSQL stores the instant internally in UTC. It does not remember the original time-zone name supplied when inserting the value.
+
+**When should you use it?**
+
+Use TIMESTAMPTZ for:
+- Account creation dates.
+- Login times.
+- Payment timestamps.
+- Order creation times.
+
+---
 
 ## 2. Constraints
 
-Constraints are rules that PostgreSQL checks when data is inserted or changed.
+Constraints are rules that PostgreSQL uses to protect the correctness of your data.
 
-- PRIMARY KEY: uniquely identifies each row; cannot be NULL.
-- FOREIGN KEY: requires a matching referenced row (unless nullable).
-- UNIQUE: prevents duplicate non-NULL values; PostgreSQL normally allows multiple NULLs.
-- NOT NULL: requires a value.
-- CHECK: requires a condition to be true.
-- DEFAULT: supplies a value when one is not provided.
+Think of them as security rules for your database.
 
-## 3. Example
+### The easiest way to remember
+
+Ask yourself these questions:
+
+| Question | Constraint | Purpose |
+|---|---|---|
+| Who am I? | PRIMARY KEY | Identifies a row |
+| Who am I connected to? | FOREIGN KEY | Connects tables |
+| Am I duplicated? | UNIQUE | Prevents duplicate values |
+| Is this required? | NOT NULL | Prevents missing values |
+| Is this valid? | CHECK | Enforces a condition |
+| What if no value is provided? | DEFAULT | Supplies a default value |
+
+### Understand each constraint
+
+**1. PRIMARY KEY**
+
+Uniquely identifies each row in a table.
+
+- Must be unique.
+- Cannot contain NULL.
+- A table has one primary key constraint (which can contain multiple columns).
+
+**2. FOREIGN KEY**
+
+Connects two tables by referencing a key in another table.
+
+For example, an employee belongs to a department.
+
+**3. UNIQUE**
+
+Prevents duplicate values in a column or combination of columns.
+
+Important: PostgreSQL allows multiple NULL values in a UNIQUE column by default.
+
+**4. NOT NULL**
+
+Makes a column require a value.
+
+Example: Every student must have a name.
+
+**5. CHECK**
+
+Ensures that inserted or updated values satisfy a condition.
+
+Example: An account balance cannot be negative.
+
+**6. DEFAULT**
+
+Provides a value automatically when you don't provide one.
+
+Example: A new account starts with a balance of 0.
+
+---
+
+## 3. Identity Columns
+
+Imagine creating 100 student records.
+
+Do you want to manually write student ID numbers from 1 to 100?
+
+No. PostgreSQL can generate them automatically.
+
+### Understand the syntax
+
+`INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY`
+
+| Part | Meaning |
+|---|---|
+| INTEGER | Stores a whole number |
+| GENERATED ALWAYS AS IDENTITY | PostgreSQL generates the number |
+| PRIMARY KEY | Ensures a unique, non-NULL identity |
+
+### Example
+
+```sql
+CREATE TABLE students (
+    student_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    full_name VARCHAR(100) NOT NULL
+);
+```
+
+When you insert a student:
+
+```sql
+INSERT INTO students (full_name)
+VALUES ('Barham');
+```
+
+PostgreSQL generates the student ID automatically.
+
+**Important:** You may also see `SERIAL` in older tutorials. Understand it, but prefer identity columns for new tables.
+
+---
+
+## 4. Practical Example — Creating an Accounts Table
+
+Let's combine what we've learned.
 
 ```sql
 CREATE TABLE accounts (
@@ -43,20 +197,42 @@ CREATE TABLE accounts (
 );
 ```
 
-## 4. Identity columns
+### Understand the example
 
-`GENERATED ALWAYS AS IDENTITY` asks PostgreSQL to generate values for the column. It is the modern standard approach for auto-generated integer identifiers.
+| Column | Rule | Reason |
+|---|---|---|
+| account_id | PRIMARY KEY + IDENTITY | Automatically identifies each account |
+| owner_name | NOT NULL | Every account needs an owner |
+| email | UNIQUE | Prevents duplicate email addresses |
+| balance | NUMERIC + DEFAULT | Stores exact money amounts; starts at 0 |
+| is_active | BOOLEAN + DEFAULT | New accounts are active |
+| balance | CHECK | Prevents negative balances |
 
-You may also see SERIAL in older tutorials. Understand it, but prefer identity columns for new tables.
+Notice that we can use multiple constraints to protect our data.
 
-## 5. Foreign key example
+---
+
+## 5. Foreign Keys — Connecting Two Tables
+
+Imagine a company has two tables:
+
+- departments
+- employees
+
+Every employee can belong to a department.
+
+First, create the departments table:
 
 ```sql
 CREATE TABLE departments (
     department_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     department_name TEXT NOT NULL UNIQUE
 );
+```
 
+Now create the employees table:
+
+```sql
 CREATE TABLE employees (
     employee_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     employee_name TEXT NOT NULL,
@@ -64,45 +240,94 @@ CREATE TABLE employees (
 );
 ```
 
-An employee's department_id must refer to an existing department, or be NULL because the column allows it.
+### Understand Your SQL
 
-## Practice
+Let's divide this into three pieces:
 
-1. Create a products table with an identity primary key.
-2. Add a non-empty product name using NOT NULL.
-3. Add a non-negative price using NUMERIC and CHECK.
-4. Add a unique SKU.
-5. Create categories and products with a foreign key.
-6. Try inserting a duplicate SKU and an invalid negative price. Read the errors.
-7. Test what happens when you insert NULL into a NOT NULL column.
+`department_id INTEGER REFERENCES departments(department_id)`
 
-## Checklist
+**1. department_id**
 
-- [ ] I can choose common data types.
+Column name.
+
+We are creating a column called `department_id` inside the employees table.
+
+**2. INTEGER**
+
+Data type.
+
+This column stores whole numbers, such as 1, 2, and 3.
+
+**3. REFERENCES departments(department_id)**
+
+Connection.
+
+The value must match an existing `department_id` in the departments table.
+
+Because we didn't specify NOT NULL, the column can also contain NULL.
+
+### Remember
+
+A FOREIGN KEY does not generate a department ID.
+
+It checks that the referenced department already exists.
+
+---
+
+## 6. How to Choose a Data Type
+
+Before creating a column, ask yourself what kind of information it will store.
+
+| Situation | Recommended Type |
+|---|---|
+| Student age | INTEGER |
+| Large number | BIGINT |
+| Product price | NUMERIC |
+| Student name | VARCHAR or TEXT |
+| Description | TEXT |
+| Is account active? | BOOLEAN |
+| Birth date | DATE |
+| Account creation time | TIMESTAMPTZ |
+
+Choose the data type based on the kind of value, not just how the value looks.
+
+---
+
+## 7. Practice — Real Database Thinking
+
+Imagine you are creating a products table.
+
+You need:
+
+1. A product ID generated automatically.
+2. A product name that cannot be NULL.
+3. A price that must not be negative.
+4. A unique SKU for each product.
+5. A category connected to another table.
+
+Think about which data types and constraints you would use.
+
+---
+
+## 8. Final Checklist
+
+- [ ] I understand INTEGER and BIGINT.
+- [ ] I understand NUMERIC vs FLOAT.
+- [ ] I know when to use VARCHAR vs TEXT.
+- [ ] I understand TIMESTAMP vs TIMESTAMPTZ.
 - [ ] I understand PRIMARY KEY and FOREIGN KEY.
-- [ ] I can use UNIQUE, NOT NULL, CHECK, and DEFAULT.
-- [ ] I understand how NULL behaves with UNIQUE.
-- [ ] I can read a constraint error.
-## How to choose a data type
+- [ ] I understand UNIQUE and how it handles NULL.
+- [ ] I understand NOT NULL, CHECK, and DEFAULT.
+- [ ] I understand GENERATED ALWAYS AS IDENTITY.
+- [ ] I can connect two tables using REFERENCES.
+- [ ] I can choose suitable data types and constraints for a real project.
 
-Choose a type based on the kind of value, not just how the value looks.
+---
 
-- Use INTEGER for counts and ordinary whole-number identifiers.
-- Use BIGINT when the possible whole-number range is much larger.
-- Use NUMERIC(12,2) for exact decimal amounts such as money.
-- Use TEXT for general text; use VARCHAR(n) when you want a maximum length.
-- Use BOOLEAN for true/false facts.
-- Use DATE for a date without a time.
-- Use TIMESTAMPTZ for a moment in time where time-zone-aware handling matters.
+**The most important idea:**
 
-### Constraint example in plain English
+Data types decide what kind of data a column stores.
 
-`CHECK (balance >= 0)` means PostgreSQL rejects a row if its balance is negative. A constraint is a rule enforced by the database, not merely a note for the programmer.
+Constraints decide what rules that data must follow.
 
-
-Constraint Remember
-PRIMARY KEY Identifies a row (unique + NOT NULL).
-
-FOREIGN KEY Connects tables by referencing another table's key.
-
-UNIQUE Prevents duplicate values (allows multiple NULLs by default).
+Together, they help PostgreSQL protect the correctness of your database.
