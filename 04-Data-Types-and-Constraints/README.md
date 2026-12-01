@@ -99,14 +99,10 @@ Choose a type based on the kind of value, not just how the value looks.
 
 `CHECK (balance >= 0)` means PostgreSQL rejects a row if its balance is negative. A constraint is a rule enforced by the database, not merely a note for the programmer.
 
-### Primary key vs UNIQUE
 
-A primary key identifies a row. A table has one primary key constraint (which may contain multiple columns). A table can have several UNIQUE constraints. A primary key cannot contain NULL. By default, PostgreSQL UNIQUE constraints allow more than one NULL because NULL values are not treated as equal; PostgreSQL also supports special NULL uniqueness options, but those are not needed for this beginner course.
+Constraint Remember
+PRIMARY KEY Identifies a row (unique + NOT NULL).
 
-### Foreign key in plain English
+FOREIGN KEY Connects tables by referencing another table's key.
 
-If employees.department_id references departments.department_id, PostgreSQL checks that a non-NULL department_id in employees exists in departments. This prevents an employee from pointing to a department that does not exist.
-
-### Read a constraint error
-
-If you try to insert a duplicate email, PostgreSQL reports a unique-constraint violation. If you insert a negative balance, the CHECK constraint fails. These errors mean the database protected the data. Correct the supplied value or the table design; do not remove a useful constraint just to hide the error.
+UNIQUE Prevents duplicate values (allows multiple NULLs by default).
