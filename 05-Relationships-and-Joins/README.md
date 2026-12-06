@@ -165,4 +165,6 @@ One-to-One (1:1): Two tables.
 One-to-Many (1:N): Two tables; FK in the MANY table.
 
 Many-to-Many (M:N): Three tables; a junction table containing both FKs.
+
+One important rule: JOIN is not required just because tables have a relationship. Use it when you need to retrieve information from multiple tables.
 ***********************************************************************************************************************************************
