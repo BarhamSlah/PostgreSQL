@@ -158,3 +158,11 @@ If one student can take many courses and one course can have many students, putt
 3. Confirm that the ON columns represent the same kind of identifier.
 4. Run each table's SELECT separately.
 5. Add the JOIN after confirming the individual data.
+
+***********************************************************************************************************************************************
+One-to-One (1:1): Two tables.
+
+One-to-Many (1:N): Two tables; FK in the MANY table.
+
+Many-to-Many (M:N): Three tables; a junction table containing both FKs.
+***********************************************************************************************************************************************
