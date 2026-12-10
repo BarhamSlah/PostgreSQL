@@ -89,3 +89,11 @@ The order to remember is:
 - HAVING removes groups after the aggregate calculation.
 
 Use WHERE for conditions on individual records; use HAVING for conditions involving a group or aggregate.
+
+```
+1. WHERE = Which students do I want?
+Imagine you only want to see students who are 20 years old.
+
+3. HAVING = Which groups do I want?
+You want to know how many students there are in each age group.
+```
